@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Craft | Play Instantly</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .header-controls {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-btn {
+            background: rgba(255, 126, 95, 0.3);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .header-btn:hover {
+            background: rgba(255, 126, 95, 0.5);
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .player-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-section {
+            flex: 3;
+            min-width: 800px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #ff7e5f;
+            border-bottom: 2px solid #ff7e5f;
+            padding-bottom: 5px;
+        }
+
+        .player-info {
+            background: rgba(255, 126, 95, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .elements-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+        }
+
+        .element {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 15px 10px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: grab;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            user-select: none;
+            position: relative;
+        }
+
+        .element:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .element:active {
+            cursor: grabbing;
+        }
+
+        .rarity-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: gold;
+            color: black;
+            font-size: 0.7rem;
+            padding: 2px 5px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .common { background: #6a11cb; }
+        .uncommon { background: #2575fc; }
+        .rare { background: #ff7e5f; }
+        .epic { background: #b21f1f; }
+        .legendary { background: #fdbb2d; color: black; }
+        .mythical { background: linear-gradient(45deg, #ff00cc, #3333ff); }
+
+        .discovery-area {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .discovery-box {
+            flex: 1;
+            min-width: 250px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .combine-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .drop-zone {
+            width: 100px;
+            height: 100px;
+            border: 3px dashed #ff7e5f;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            color: #ff7e5f;
+        }
+
+        .combine-btn {
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .combine-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .combine-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-area {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 126, 95, 0.2);
+            border-radius: 10px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .new-element {
+            font-size: 1.5rem;
+            color: #ff7e5f;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .error {
+            background: rgba(255, 0, 0, 0.3);
+            border: 1px solid red;
+        }
+
+        .success {
+            background: rgba(0, 255, 0, 0.3);
+            border: 1px solid green;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff7e5f;
+        }
+
+        .player-actions {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        button {
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        /* New Features Styling */
+        .achievements-section {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-top: 20px;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .achievement {
+            background: rgba(255, 126, 95, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .achievement.locked {
+            opacity: 0.5;
+        }
+
+        .achievement-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .daily-challenge {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-top: 20px;
+        }
+
+        .challenge-progress {
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .leaderboard {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-top: 20px;
+        }
+
+        .leaderboard-list {
+            margin-top: 15px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 5px;
+            border-radius: 5px;
+        }
+
+        .leaderboard-position {
+            font-weight: bold;
+            color: #ff7e5f;
+        }
+
+        .element-history {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-top: 20px;
+        }
+
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .history-item {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .special-effects {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255, 126, 95, 0.2);
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .game-section, .player-section {
+                min-width: 100%;
+            }
+            
+            .header-controls {
+                position: static;
+                margin-top: 15px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Infinite Craft</h1>
+            <p class="tagline">Combine elements to create the universe! No sign-up required.</p>
+            <div class="header-controls">
+                <button class="header-btn" id="sound-toggle">Sound: ON</button>
+                <button class="header-btn" id="theme-toggle">Theme: Dark</button>
+                <button class="header-btn" id="export-btn">Export Data</button>
+                <button class="header-btn" id="reset-btn">Reset Progress</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <section class="player-section">
+                <h2 class="section-title">Player Progress</h2>
+                
+                <div class="welcome-message">
+                    <p>Welcome to Infinite Craft! Start combining elements right away.</p>
+                </div>
+                
+                <div class="player-info">
+                    <h3>Your Progress</h3>
+                    <p>Level: <span id="user-level">1</span></p>
+                    <p>XP: <span id="user-xp">0</span>/<span id="next-level-xp">100</span></p>
+                    <p>Elements Discovered: <span id="elements-count">7</span></p>
+                    <p>Combinations Made: <span id="combinations-count">0</span></p>
+                    <p>Score: <span id="user-score">0</span></p>
+                    
+                    <div class="player-actions">
+                        <button id="save-btn">Save Progress</button>
+                        <button id="load-btn">Load Progress</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="game-section">
+                <h2 class="section-title">Infinite Craft</h2>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-elements">50</div>
+                        <div>Total Elements</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="user-elements">7</div>
+                        <div>Your Elements</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="combinations">0</div>
+                        <div>Combinations</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="session-score">0</div>
+                        <div>Session Score</div>
+                    </div>
+                </div>
+                
+                <div class="discovery-area">
+                    <div class="discovery-box">
+                        <h3 class="section-title">Your Elements</h3>
+                        <div class="elements-container" id="user-elements-container">
+                            <!-- Elements will be added here dynamically -->
+                        </div>
+                    </div>
+                    
+                    <div class="discovery-box">
+                        <h3 class="section-title">All Elements</h3>
+                        <div class="elements-container" id="all-elements-container">
+                            <!-- Elements will be added here dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="combine-area">
+                    <div class="drop-zone" id="drop-zone-1">+</div>
+                    <div class="drop-zone" id="drop-zone-2">+</div>
+                    <button class="combine-btn" id="combine-btn">Combine!</button>
+                </div>
+                
+                <div class="result-area">
+                    <h3>Combination Result</h3>
+                    <div id="result-message">Drag two elements to the boxes above and click Combine!</div>
+                    <div id="new-element" class="new-element"></div>
+                </div>
+            </section>
+        </div>
+        
+        <!-- New Features Sections -->
+        <section class="achievements-section">
+            <h2 class="section-title">Achievements</h2>
+            <div class="achievements-grid" id="achievements-container">
+                <!-- Achievements will be added here dynamically -->
+            </div>
+        </section>
+        
+        <section class="daily-challenge">
+            <h2 class="section-title">Daily Challenge</h2>
+            <div id="challenge-description">Combine Fire and Water to create Steam</div>
+            <div class="challenge-progress">
+                <div class="progress-bar" id="challenge-progress" style="width: 0%"></div>
+            </div>
+            <div id="challenge-reward">Reward: 50 XP</div>
+        </section>
+        
+        <section class="element-history">
+            <h2 class="section-title">Recent Discoveries</h2>
+            <div class="history-list" id="history-container">
+                <!-- History items will be added here dynamically -->
+            </div>
+        </section>
+        
+        <footer>
+            <p>&copy; 2025 Dem Studios. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Game data with rarity information
+        const baseElements = [
+            { name: 'Earth', rarity: 'common' },
+            { name: 'Fire', rarity: 'common' },
+            { name: 'Water', rarity: 'common' },
+            { name: 'Wind', rarity: 'common' },
+            { name: 'Life', rarity: 'uncommon' },
+            { name: 'Energy', rarity: 'uncommon' },
+            { name: 'Dog', rarity: 'rare' },
+            { name: 'Parrot', rarity: 'rare' }
+        ];
+
+        const combinations = {
+            'Earth+Fire': { name: 'Lava', rarity: 'uncommon' },
+            'Earth+Water': { name: 'Mud', rarity: 'common' },
+            'Earth+Wind': { name: 'Dust', rarity: 'common' },
+            'Fire+Water': { name: 'Steam', rarity: 'common' },
+            'Fire+Wind': { name: 'Smoke', rarity: 'common' },
+            'Water+Wind': { name: 'Wave', rarity: 'common' },
+            'Life+Earth': { name: 'Plant', rarity: 'uncommon' },
+            'Life+Water': { name: 'Algae', rarity: 'uncommon' },
+            'Life+Fire': { name: 'Phoenix', rarity: 'epic' },
+            'Life+Wind': { name: 'Butterfly', rarity: 'rare' },
+            'Energy+Earth': { name: 'Earthquake', rarity: 'rare' },
+            'Energy+Fire': { name: 'Plasma', rarity: 'rare' },
+            'Energy+Water': { name: 'Electric Eel', rarity: 'rare' },
+            'Energy+Wind': { name: 'Storm', rarity: 'uncommon' },
+            'Dog+Earth': { name: 'Burrow', rarity: 'uncommon' },
+            'Dog+Water': { name: 'Swimming Dog', rarity: 'rare' },
+            'Dog+Fire': { name: 'Hot Dog', rarity: 'epic' },
+            'Dog+Wind': { name: 'Flying Dog', rarity: 'legendary' },
+            'Parrot+Earth': { name: 'Ground Parrot', rarity: 'uncommon' },
+            'Parrot+Water': { name: 'Pirate Parrot', rarity: 'rare' },
+            'Parrot+Fire': { name: 'Phoenix Parrot', rarity: 'epic' },
+            'Parrot+Wind': { name: 'Flying Parrot', rarity: 'common' },
+            'Lava+Water': { name: 'Stone', rarity: 'common' },
+            'Lava+Wind': { name: 'Obsidian', rarity: 'rare' },
+            'Plant+Water': { name: 'Swamp', rarity: 'uncommon' },
+            'Plant+Fire': { name: 'Ash', rarity: 'common' },
+            'Plant+Wind': { name: 'Dandelion', rarity: 'uncommon' },
+            'Storm+Water': { name: 'Hurricane', rarity: 'rare' },
+            'Storm+Fire': { name: 'Lightning Storm', rarity: 'epic' },
+            'Stone+Fire': { name: 'Metal', rarity: 'uncommon' },
+            'Stone+Water': { name: 'Sand', rarity: 'common' },
+            'Metal+Water': { name: 'Rust', rarity: 'common' },
+            'Metal+Fire': { name: 'Molten Metal', rarity: 'rare' },
+            'Sand+Fire': { name: 'Glass', rarity: 'uncommon' },
+            'Sand+Wind': { name: 'Sandstorm', rarity: 'rare' },
+            'Phoenix+Fire': { name: 'Rebirth', rarity: 'legendary' },
+            'Lightning Storm+Earth': { name: 'Volcano', rarity: 'epic' },
+            'Swamp+Life': { name: 'Frog', rarity: 'uncommon' },
+            'Frog+Prince': { name: 'Royal Frog', rarity: 'mythical' },
+            'Royal Frog+Castle': { name: 'Fairy Tale', rarity: 'mythical' },
+            'Steam+Energy': { name: 'Engine', rarity: 'rare' },
+            'Engine+Metal': { name: 'Car', rarity: 'uncommon' },
+            'Car+Car': { name: 'Traffic', rarity: 'common' },
+            'Traffic+Patience': { name: 'Road Rage', rarity: 'epic' },
+            'Earth+Life': { name: 'Human', rarity: 'rare' },
+            'Human+House': { name: 'Family', rarity: 'uncommon' },
+            'Family+Love': { name: 'Baby', rarity: 'legendary' }
+        };
+
+        // Achievements data
+        const achievements = [
+            { id: 'first_combination', name: 'First Combination', description: 'Combine your first two elements', icon: '🔮', reward: 10 },
+            { id: 'element_collector', name: 'Element Collector', description: 'Discover 10 unique elements', icon: '🧩', reward: 50 },
+            { id: 'master_crafter', name: 'Master Crafter', description: 'Make 50 combinations', icon: '⚒️', reward: 100 },
+            { id: 'rare_finder', name: 'Rare Finder', description: 'Discover a rare element', icon: '💎', reward: 75 },
+            { id: 'epic_creator', name: 'Epic Creator', description: 'Discover an epic element', icon: '🌟', reward: 150 },
+            { id: 'legendary_creator', name: 'Legendary Creator', description: 'Discover a legendary element', icon: '👑', reward: 300 },
+            { id: 'mythical_creator', name: 'Mythical Creator', description: 'Discover a mythical element', icon: '🌈', reward: 500 },
+            { id: 'completionist', name: 'Completionist', description: 'Discover all elements', icon: '🏆', reward: 1000 }
+        ];
+
+        // Daily challenges
+        const dailyChallenges = [
+            { description: 'Combine Fire and Water to create Steam', goal: 'Steam', reward: 50 },
+            { description: 'Create a rare element', goal: 'rare', reward: 75 },
+            { description: 'Make 5 combinations today', goal: 'combinations', count: 5, reward: 100 },
+            { description: 'Discover 3 new elements today', goal: 'discoveries', count: 3, reward: 120 }
+        ];
+
+        // Player data (no account needed)
+        let playerData = {
+            elements: baseElements.map(e => e.name),
+            combinations: 0,
+            score: 0,
+            level: 1,
+            xp: 0,
+            achievements: {},
+            history: [],
+            dailyChallenge: null,
+            sessionScore: 0
+        };
+
+        // Game settings
+        let soundEnabled = true;
+        let darkTheme = true;
+
+        // DOM elements
+        const userLevel = document.getElementById('user-level');
+        const userXp = document.getElementById('user-xp');
+        const nextLevelXp = document.getElementById('next-level-xp');
+        const elementsCount = document.getElementById('elements-count');
+        const combinationsCount = document.getElementById('combinations-count');
+        const userScore = document.getElementById('user-score');
+        const sessionScore = document.getElementById('session-score');
+        const userElementsContainer = document.getElementById('user-elements-container');
+        const allElementsContainer = document.getElementById('all-elements-container');
+        const combineBtn = document.getElementById('combine-btn');
+        const dropZone1 = document.getElementById('drop-zone-1');
+        const dropZone2 = document.getElementById('drop-zone-2');
+        const resultMessage = document.getElementById('result-message');
+        const newElement = document.getElementById('new-element');
+        const totalElements = document.getElementById('total-elements');
+        const userElementsStat = document.getElementById('user-elements');
+        const combinationsStat = document.getElementById('combinations');
+        const soundToggle = document.getElementById('sound-toggle');
+        const themeToggle = document.getElementById('theme-toggle');
+        const exportBtn = document.getElementById('export-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const loadBtn = document.getElementById('load-btn');
+        const achievementsContainer = document.getElementById('achievements-container');
+        const challengeDescription = document.getElementById('challenge-description');
+        const challengeProgress = document.getElementById('challenge-progress');
+        const challengeReward = document.getElementById('challenge-reward');
+        const historyContainer = document.getElementById('history-container');
+
+        // Dragged elements
+        let draggedElement1 = null;
+        let draggedElement2 = null;
+
+        // Initialize the game
+        function initGame() {
+            // Load player data from localStorage if available
+            loadPlayerData();
+            
+            renderAllElements();
+            renderUserElements();
+            updateStats();
+            renderAchievements();
+            setupDailyChallenge();
+            renderHistory();
+            
+            // Set up event listeners
+            combineBtn.addEventListener('click', combineElements);
+            soundToggle.addEventListener('click', toggleSound);
+            themeToggle.addEventListener('click', toggleTheme);
+            exportBtn.addEventListener('click', exportData);
+            resetBtn.addEventListener('click', resetProgress);
+            saveBtn.addEventListener('click', saveProgress);
+            loadBtn.addEventListener('click', loadProgress);
+            
+            // Set up drag and drop
+            setupDragAndDrop();
+        }
+
+        // Load player data from localStorage
+        function loadPlayerData() {
+            const savedData = localStorage.getItem('infiniteCraftPlayerData');
+            if (savedData) {
+                playerData = JSON.parse(savedData);
+            }
+        }
+
+        // Save player data to localStorage
+        function savePlayerData() {
+            localStorage.setItem('infiniteCraftPlayerData', JSON.stringify(playerData));
+        }
+
+        // Render all available elements
+        function renderAllElements() {
+            allElementsContainer.innerHTML = '';
+            const allElements = getAllElements();
+            
+            allElements.forEach(element => {
+                const elementDiv = createElementDiv(element);
+                allElementsContainer.appendChild(elementDiv);
+            });
+            
+            totalElements.textContent = allElements.length;
+        }
+
+        // Get all elements (base + discovered)
+        function getAllElements() {
+            const allElements = [...baseElements];
+            Object.values(combinations).forEach(element => {
+                if (!allElements.some(e => e.name === element.name)) {
+                    allElements.push(element);
+                }
+            });
+            return allElements.sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        // Create an element div with rarity badge
+        function createElementDiv(element) {
+            const elementDiv = document.createElement('div');
+            elementDiv.className = `element ${element.rarity}`;
+            elementDiv.textContent = element.name;
+            elementDiv.draggable = true;
+            
+            // Add rarity badge
+            const rarityBadge = document.createElement('span');
+            rarityBadge.className = 'rarity-badge';
+            rarityBadge.textContent = element.rarity.charAt(0).toUpperCase();
+            elementDiv.appendChild(rarityBadge);
+            
+            elementDiv.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', element.name);
+            });
+            
+            return elementDiv;
+        }
+
+        // Render user's elements
+        function renderUserElements() {
+            userElementsContainer.innerHTML = '';
+            
+            playerData.elements.forEach(elementName => {
+                const element = getElementByName(elementName);
+                if (element) {
+                    const elementDiv = createElementDiv(element);
+                    userElementsContainer.appendChild(elementDiv);
+                }
+            });
+            
+            elementsCount.textContent = playerData.elements.length;
+            userElementsStat.textContent = playerData.elements.length;
+            combinationsStat.textContent = playerData.combinations;
+            userScore.textContent = playerData.score;
+            sessionScore.textContent = playerData.sessionScore;
+        }
+
+        // Get element by name
+        function getElementByName(name) {
+            const allElements = getAllElements();
+            return allElements.find(e => e.name === name);
+        }
+
+        // Set up drag and drop functionality
+        function setupDragAndDrop() {
+            // Drop zones
+            [dropZone1, dropZone2].forEach((zone, index) => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.style.backgroundColor = 'rgba(255, 126, 95, 0.2)';
+                });
+                
+                zone.addEventListener('dragleave', () => {
+                    zone.style.backgroundColor = '';
+                });
+                
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.style.backgroundColor = '';
+                    const element = e.dataTransfer.getData('text/plain');
+                    zone.textContent = element;
+                    
+                    if (index === 0) {
+                        draggedElement1 = element;
+                    } else {
+                        draggedElement2 = element;
+                    }
+                });
+            });
+        }
+
+        // Combine two elements
+        function combineElements() {
+            if (!draggedElement1 || !draggedElement2) {
+                showMessage(resultMessage, 'Please drag two elements to the boxes', 'error');
+                return;
+            }
+            
+            const combination1 = `${draggedElement1}+${draggedElement2}`;
+            const combination2 = `${draggedElement2}+${draggedElement1}`;
+            
+            let result = combinations[combination1] || combinations[combination2];
+            
+            if (result) {
+                // Successful combination
+                
+                // Add to user's elements if not already there
+                if (!playerData.elements.includes(result.name)) {
+                    playerData.elements.push(result.name);
+                    playerData.elements.sort();
+                    newElement.textContent = `New Element: ${result.name}!`;
+                    newElement.className = `new-element ${result.rarity}`;
+                    showMessage(resultMessage, `You discovered a new ${result.rarity} element!`, 'success');
+                    
+                    // Add to discovery history
+                    addToHistory(`Discovered ${result.name}`);
+                    
+                    // Check achievements
+                    checkAchievements();
+                    
+                    // Check daily challenge
+                    checkDailyChallenge(result.name);
+                    
+                    // Calculate XP based on rarity
+                    const xpGained = calculateXp(result.rarity);
+                    addXp(xpGained);
+                    
+                    // Play sound if enabled
+                    if (soundEnabled) {
+                        playDiscoverySound();
+                    }
+                    
+                    // Create visual effect
+                    createDiscoveryEffect();
+                } else {
+                    newElement.textContent = '';
+                    showMessage(resultMessage, `You created ${result.name} (already discovered)`, 'success');
+                }
+                
+                // Update combinations count and score
+                playerData.combinations++;
+                playerData.score += 1;
+                playerData.sessionScore += 1;
+                
+                // Save and update UI
+                savePlayerData();
+                renderUserElements();
+                renderAllElements();
+                updateStats();
+            } else {
+                // Failed combination
+                newElement.textContent = '';
+                showMessage(resultMessage, 'These elements cannot be combined', 'error');
+            }
+            
+            // Reset drop zones
+            dropZone1.textContent = '+';
+            dropZone2.textContent = '+';
+            draggedElement1 = null;
+            draggedElement2 = null;
+        }
+
+        // Calculate XP based on rarity
+        function calculateXp(rarity) {
+            const xpValues = {
+                'common': 5,
+                'uncommon': 10,
+                'rare': 25,
+                'epic': 50,
+                'legendary': 100,
+                'mythical': 200
+            };
+            return xpValues[rarity] || 5;
+        }
+
+        // Add XP to player
+        function addXp(amount) {
+            playerData.xp += amount;
+            
+            // Check for level up
+            const xpForNextLevel = getXpForLevel(playerData.level);
+            if (playerData.xp >= xpForNextLevel) {
+                playerData.level += 1;
+                playerData.xp = playerData.xp - xpForNextLevel;
+                showMessage(resultMessage, `Level Up! You are now level ${playerData.level}`, 'success');
+            }
+            
+            updatePlayerInfo();
+        }
+
+        // Get XP required for next level
+        function getXpForLevel(level) {
+            return level * 100;
+        }
+
+        // Check achievements
+        function checkAchievements() {
+            const achievements = playerData.achievements;
+            
+            // First combination achievement
+            if (playerData.combinations >= 1 && !achievements.first_combination) {
+                achievements.first_combination = true;
+                unlockAchievement('first_combination');
+            }
+            
+            // Element collector achievement
+            if (playerData.elements.length >= 10 && !achievements.element_collector) {
+                achievements.element_collector = true;
+                unlockAchievement('element_collector');
+            }
+            
+            // Master crafter achievement
+            if (playerData.combinations >= 50 && !achievements.master_crafter) {
+                achievements.master_crafter = true;
+                unlockAchievement('master_crafter');
+            }
+            
+            // Completionist achievement
+            if (playerData.elements.length >= getAllElements().length && !achievements.completionist) {
+                achievements.completionist = true;
+                unlockAchievement('completionist');
+            }
+            
+            playerData.achievements = achievements;
+            savePlayerData();
+        }
+
+        // Unlock achievement
+        function unlockAchievement(achievementId) {
+            const achievement = achievements.find(a => a.id === achievementId);
+            if (achievement) {
+                showMessage(resultMessage, `Achievement Unlocked: ${achievement.name}! +${achievement.reward} XP`, 'success');
+                addXp(achievement.reward);
+                
+                // Add to history
+                addToHistory(`Unlocked achievement: ${achievement.name}`);
+                
+                // Update achievements display
+                renderAchievements();
+            }
+        }
+
+        // Render achievements
+        function renderAchievements() {
+            achievementsContainer.innerHTML = '';
+            
+            achievements.forEach(achievement => {
+                const achievementDiv = document.createElement('div');
+                achievementDiv.className = 'achievement';
+                
+                const achieved = playerData.achievements && playerData.achievements[achievement.id];
+                
+                if (!achieved) {
+                    achievementDiv.classList.add('locked');
+                }
+                
+                achievementDiv.innerHTML = `
+                    <div class="achievement-icon">${achievement.icon}</div>
+                    <h4>${achievement.name}</h4>
+                    <p>${achievement.description}</p>
+                    <p>Reward: ${achievement.reward} XP</p>
+                `;
+                
+                achievementsContainer.appendChild(achievementDiv);
+            });
+        }
+
+        // Setup daily challenge
+        function setupDailyChallenge() {
+            // For simplicity, we'll just use a fixed challenge
+            // In a real implementation, you would rotate challenges daily
+            const challenge = dailyChallenges[0];
+            challengeDescription.textContent = challenge.description;
+            challengeReward.textContent = `Reward: ${challenge.reward} XP`;
+            
+            playerData.dailyChallenge = playerData.dailyChallenge || {
+                description: challenge.description,
+                goal: challenge.goal,
+                progress: 0,
+                completed: false
+            };
+            
+            updateChallengeProgress();
+        }
+
+        // Check daily challenge
+        function checkDailyChallenge(elementName) {
+            const challenge = playerData.dailyChallenge;
+            
+            if (!challenge || challenge.completed) return;
+            
+            if (challenge.goal === elementName) {
+                challenge.progress = 1;
+                challenge.completed = true;
+                addXp(50); // Challenge reward
+                showMessage(resultMessage, 'Daily Challenge Completed! +50 XP', 'success');
+                addToHistory('Completed daily challenge');
+                updateChallengeProgress();
+            }
+        }
+
+        // Update challenge progress
+        function updateChallengeProgress() {
+            const challenge = playerData.dailyChallenge;
+            
+            if (challenge) {
+                const progressPercent = challenge.completed ? 100 : (challenge.progress / 1) * 100;
+                challengeProgress.style.width = `${progressPercent}%`;
+            }
+        }
+
+        // Add to discovery history
+        function addToHistory(text) {
+            playerData.history = playerData.history || [];
+            playerData.history.unshift({
+                text,
+                timestamp: new Date().toLocaleTimeString()
+            });
+            
+            // Keep only last 10 items
+            if (playerData.history.length > 10) {
+                playerData.history = playerData.history.slice(0, 10);
+            }
+            
+            savePlayerData();
+            renderHistory();
+        }
+
+        // Render history
+        function renderHistory() {
+            historyContainer.innerHTML = '';
+            
+            const history = playerData.history || [];
+            
+            history.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.textContent = `[${item.timestamp}] ${item.text}`;
+                historyContainer.appendChild(historyItem);
+            });
+        }
+
+        // Toggle sound
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = `Sound: ${soundEnabled ? 'ON' : 'OFF'}`;
+        }
+
+        // Toggle theme
+        function toggleTheme() {
+            darkTheme = !darkTheme;
+            themeToggle.textContent = `Theme: ${darkTheme ? 'Dark' : 'Light'}`;
+            
+            // In a real implementation, you would change the CSS classes
+            // For this example, we'll just show a message
+            showMessage(resultMessage, `Theme changed to ${darkTheme ? 'Dark' : 'Light'}`, 'success');
+        }
+
+        // Export data
+        function exportData() {
+            const dataStr = JSON.stringify(playerData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `infinite-craft-save.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showMessage(resultMessage, 'Data exported successfully!', 'success');
+        }
+
+        // Reset progress
+        function resetProgress() {
+            if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+                playerData = {
+                    elements: baseElements.map(e => e.name),
+                    combinations: 0,
+                    score: 0,
+                    level: 1,
+                    xp: 0,
+                    achievements: {},
+                    history: [],
+                    dailyChallenge: null,
+                    sessionScore: 0
+                };
+                
+                savePlayerData();
+                renderUserElements();
+                updateStats();
+                renderAchievements();
+                renderHistory();
+                showMessage(resultMessage, 'Progress reset successfully!', 'success');
+            }
+        }
+
+        // Save progress
+        function saveProgress() {
+            savePlayerData();
+            showMessage(resultMessage, 'Progress saved successfully!', 'success');
+        }
+
+        // Load progress
+        function loadProgress() {
+            loadPlayerData();
+            renderUserElements();
+            updateStats();
+            renderAchievements();
+            renderHistory();
+            showMessage(resultMessage, 'Progress loaded successfully!', 'success');
+        }
+
+        // Play discovery sound
+        function playDiscoverySound() {
+            // In a real implementation, you would play an actual sound
+            // For this example, we'll just log to console
+            console.log("Playing discovery sound");
+        }
+
+        // Create visual effect for discovery
+        function createDiscoveryEffect() {
+            const effect = document.createElement('div');
+            effect.className = 'special-effects';
+            effect.style.left = '50%';
+            effect.style.top = '50%';
+            effect.style.transform = 'translate(-50%, -50%)';
+            effect.style.fontSize = '3rem';
+            effect.textContent = '✨';
+            
+            document.body.appendChild(effect);
+            
+            // Animate the effect
+            let opacity = 1;
+            let size = 1;
+            const animate = () => {
+                opacity -= 0.02;
+                size += 0.02;
+                effect.style.opacity = opacity;
+                effect.style.transform = `translate(-50%, -50%) scale(${size})`;
+                
+                if (opacity > 0) {
+                    requestAnimationFrame(animate);
+                } else {
+                    document.body.removeChild(effect);
+                }
+            };
+            
+            animate();
+        }
+
+        // Update player info display
+        function updatePlayerInfo() {
+            userLevel.textContent = playerData.level;
+            userXp.textContent = playerData.xp;
+            nextLevelXp.textContent = getXpForLevel(playerData.level);
+        }
+
+        // Update game statistics
+        function updateStats() {
+            const allElements = getAllElements();
+            totalElements.textContent = allElements.length;
+            userElementsStat.textContent = playerData.elements.length;
+            combinationsStat.textContent = playerData.combinations;
+            userScore.textContent = playerData.score;
+            sessionScore.textContent = playerData.sessionScore;
+            elementsCount.textContent = playerData.elements.length;
+            combinationsCount.textContent = playerData.combinations;
+        }
+
+        // Show message with styling
+        function showMessage(element, message, type) {
+            element.textContent = message;
+            element.className = `message ${type}`;
+            
+            // Clear message after 3 seconds
+            setTimeout(() => {
+                element.textContent = '';
+                element.className = 'message';
+            }, 3000);
+        }
+
+        // Initialize the game when page loads
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
